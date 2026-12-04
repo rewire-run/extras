@@ -606,9 +606,9 @@ dependencies = [
 
 [[package]]
 name = "ecolor"
-version = "0.37.0"
+version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "31bcbef0d4263a63eb32c4834e5d711613035ce1333468e107d928923e21e6e2"
+checksum = "aa37fe156f296ffe69bb2a132b513cbe06075b3f8f8157179c06f9ea7b274c05"
 dependencies = [
  "emath",
 ]
@@ -621,9 +621,9 @@ checksum = "48c757948c5ede0e46177b7add2e67155f70e33c07fea8284df6576da70b3719"
 
 [[package]]
 name = "emath"
-version = "0.37.0"
+version = "0.38.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e73ce90f54750be8672c02be0743fe47530e6f251e066f0ee2869b59eb297af5"
+checksum = "38818ee44b05cd130535c99758d0c991286c052ffaccf4104d2a096698c7c906"
 
 [[package]]
 name = "equivalent"
@@ -1599,7 +1599,19 @@ version = "0.6.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e78fdb79160da70123c398dbec7ca47540896c89f76ace32a625d90af7e70167"
 dependencies = [
+ "quiver_derive",
  "quiver_types",
+]
+
+[[package]]
+name = "quiver_derive"
+version = "0.6.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "84003a73d257c049229eed105389e7420af37a45c21e01d081bd93e6553a1e64"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
 ]
 
 [[package]]
@@ -1658,9 +1670,9 @@ checksum = "60a357793950651c4ed0f3f52338f53b2f809f32d83a07f72909fa13e4c6c1e3"
 
 [[package]]
 name = "re_arrow_util"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fbedc362e71336144d98909bb64fc4b4e6b9889264d44027a6d2cf6be64ca29e"
+checksum = "05b94f0d5e21f96e0383ffc6699f4f7dd052baef248b7c0fb44ee53c396d507f"
 dependencies = [
  "anyhow",
  "arrow",
@@ -1678,9 +1690,9 @@ dependencies = [
 
 [[package]]
 name = "re_byte_size"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e82084e1c5c65d2268d4235d26f7822c1175833b03db4d436d1daff0e73bafe4"
+checksum = "1972c16e3818edf76a1d67a0a19ddcfdc57610623e523f20eae582ed0f98796c"
 dependencies = [
  "arrow",
  "half",
@@ -1693,9 +1705,9 @@ dependencies = [
 
 [[package]]
 name = "re_byte_size_derive"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "355d8b5d100e31bf2bfbd52299b8bc364e5686f96b649592dc11857ad3003784"
+checksum = "4393656c0575da6c47c926170518ce2810e690efd3f50fc2a5a5c822edfcfea8"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -1706,9 +1718,9 @@ dependencies = [
 
 [[package]]
 name = "re_case"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fd482b1f62e43b0a141bca3ff3b4557c2ed0912d14bb6fe32b031202c40be3d5"
+checksum = "f964f2cbee5bcfd030934f8ac08eb96516451ebf8755e0b0ddef15ec0e29f47f"
 dependencies = [
  "convert_case",
  "re_workspace_hack",
@@ -1716,18 +1728,18 @@ dependencies = [
 
 [[package]]
 name = "re_error"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df9e753a5adfae3efd1ea17a63bcd3dd359432783a3210e8d244c955cb850667"
+checksum = "0e90df8ea7abc6c2b20bfe9f0584341f338e3555938d229352139e1b0e59ac37"
 dependencies = [
  "re_workspace_hack",
 ]
 
 [[package]]
 name = "re_format"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "871fd5d9ace8de10e0176ac74618178d24a4317fdccdc4502bc306d42e354c4c"
+checksum = "9679f46e4a3cbc84be71abc8916667e040e480e6ab6ef2e76039630dedb5d324"
 dependencies = [
  "half",
  "itertools 0.15.0",
@@ -1737,22 +1749,23 @@ dependencies = [
  "re_log",
  "re_workspace_hack",
  "serde",
+ "thiserror",
 ]
 
 [[package]]
 name = "re_int"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7e6e905fb289791bb1069e3d9eb9581b98a31b70a184ec8455ab51c48475935"
+checksum = "fb6bc66d368a815d9abc4c95b4f8648ab3575498d3b35bd8bc61bc8c35265590"
 dependencies = [
  "re_workspace_hack",
 ]
 
 [[package]]
 name = "re_log"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ceb534c495ca809c54ff5894faf70c314ca3de0fb33627c759ef702d5c526923"
+checksum = "bb446d2b90126a0a2833a7acf1acc6a38747a9ff88fb59556636b36b84399f82"
 dependencies = [
  "crossbeam",
  "log",
@@ -1764,9 +1777,9 @@ dependencies = [
 
 [[package]]
 name = "re_log_types"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a63bfe83859fe6ba077e684a273baae1895ecd6bd9d447e9dde235a60d93c83"
+checksum = "5b6bcb1b23c3ec5dc95b6399a3f796595a3374bc7acd3b3c0c9b5eb0b4ce759a"
 dependencies = [
  "ahash",
  "arrow",
@@ -1803,9 +1816,9 @@ dependencies = [
 
 [[package]]
 name = "re_rvl"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3966e8422294b8e9b4370e86a05ab3c02fd24c880a2f905d4b8eaa65fa7ff9ab"
+checksum = "61c905a9110828b2197978baaa89f9a060308d4df6ddd6758cf9610e6c1be064"
 dependencies = [
  "byteorder",
  "re_workspace_hack",
@@ -1814,9 +1827,9 @@ dependencies = [
 
 [[package]]
 name = "re_sdk_types"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6fb36da49b6172f12fc0ef2c866076886a106c63e6264f61257f12c9a710a21"
+checksum = "69e33079608038e5ee0a3a01188726ea340f949dd66b31ad065d860887d32a0f"
 dependencies = [
  "array-init",
  "arrow",
@@ -1849,9 +1862,9 @@ dependencies = [
 
 [[package]]
 name = "re_span"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f52c70adef4505ced6839ad6d56db1f1f23434074235fe38292abbb32767f51"
+checksum = "c81c77f5c99fb49f8c91d121061ff717ba64311739947faeada1c3d996464150"
 dependencies = [
  "num-traits",
  "re_workspace_hack",
@@ -1859,9 +1872,9 @@ dependencies = [
 
 [[package]]
 name = "re_string_interner"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0be9405bcce2051fe9eb7892540da32ac18ce23919014c485df9f1d9b2c4ca23"
+checksum = "0439f127f1918908e5eb02deefcb3c732a8fd2a79ff60a6b645fbd123edcba0e"
 dependencies = [
  "ahash",
  "nohash-hasher",
@@ -1875,9 +1888,9 @@ dependencies = [
 
 [[package]]
 name = "re_tracing"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2e3daf190ce42c202cfd83e136fb4de6262edaa7257dc155a8bbea6f1b4d7523"
+checksum = "04702f8b58f29d10a40e4831519f9f4a49ecbe69860954c96180341327c3b1f8"
 dependencies = [
  "parking_lot",
  "puffin",
@@ -1886,9 +1899,9 @@ dependencies = [
 
 [[package]]
 name = "re_tuid"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8f06bb548abeec744358e546cd3da95252986f29ab21492606dafdbb88f64d8"
+checksum = "2ed0a18d8130ca0e0523ae8370230edcdef3c1c574254cc192fcab59a19f50e7"
 dependencies = [
  "bytemuck",
  "getrandom 0.3.4",
@@ -1903,9 +1916,9 @@ dependencies = [
 
 [[package]]
 name = "re_types_core"
-version = "0.43.1"
+version = "0.45.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb079862bae79786746dc642064ce01ef635bbc70426c582f7192f7f8aa5c8b9"
+checksum = "a9fe445a6901192be0b49c27c1c6a5442b0bf7b73a2be2751aaef7075951ce4f"
 dependencies = [
  "anyhow",
  "arrow",
