@@ -25,12 +25,39 @@ service RelayService {
   rpc WatchReaders(WatchReadersRequest) returns (stream ReaderEvent);
 }
 
-// Hosted by `rewire record` (the bridge process) on a loopback gRPC
-// endpoint. Clients: `rewire log`, `rewire doctor`, `rewire types`.
+// Hosted by every bridge process on a loopback gRPC endpoint. The CLI finds
+// it in `<runtime_dir>/rewire-<pid>.json`; rewire-viewer is handed it through
+// BridgeRegistryService. Clients: `rewire log`, `rewire doctor`,
+// `rewire types`, and rewire-viewer, which attaches to bridges and controls
+// them.
+//
+// A bridge is always started from the command line, which decides how it
+// joins the graph, where its output goes and the topics it starts with. A
+// client can change which topics stream, pause and resume the output, and
+// rotate the recording. It cannot start or stop a bridge.
 service BridgeService {
   rpc NewRecording(NewRecordingRequest) returns (NewRecordingResponse);
   rpc ListTopics(ListTopicsRequest) returns (ListTopicsResponse);
   rpc GetGraph(GetGraphRequest) returns (GetGraphResponse);
+
+  // Who this bridge is.
+  rpc GetBridgeInfo(GetBridgeInfoRequest) returns (BridgeInfo);
+  // The bridge as it stands: one snapshot on open, then one whenever it
+  // changes, and at least every 500 ms while topics are measured.
+  rpc WatchBridge(WatchBridgeRequest) returns (stream BridgeSnapshot);
+  // The bridge's log: up to `backlog` recent records, then every new one.
+  rpc WatchLogs(WatchLogsRequest) returns (stream LogRecord);
+
+  // Change which topics stream, subscribing and unsubscribing at once. A
+  // topic deselected here stays deselected even when the bridge's topic
+  // filter matches it; a topic selected here streams even when the filter
+  // does not.
+  rpc SetSelection(SetSelectionRequest) returns (SetSelectionResponse);
+  // Stop sending messages to the output. Subscriptions stay up and are still
+  // measured, so rates keep showing.
+  rpc PauseOutput(PauseOutputRequest) returns (PauseOutputResponse);
+  // Send messages to the output again.
+  rpc ResumeOutput(ResumeOutputRequest) returns (ResumeOutputResponse);
 }
 
 message GetInfoRequest {}
@@ -146,3 +173,224 @@ message GraphService {
   string name = 1;
   string type_name = 2;
 }
+
+// Hosted by rewire-viewer on loopback port 9879, so the bridges on the same
+// machine can find it and hand it their control endpoint. One viewer per
+// machine hosts it: a second one cannot bind the port.
+//
+// An announcement is a lease. A bridge announces itself again before its
+// lease runs out, so a viewer started after a bridge learns of it within one
+// lease, and a bridge that dies without withdrawing drops out once its lease
+// expires.
+service BridgeRegistryService {
+  // Announce a bridge, or renew its lease.
+  rpc Announce(AnnounceRequest) returns (AnnounceResponse);
+  // Withdraw a bridge that is stopping, before its lease runs out.
+  rpc Withdraw(WithdrawRequest) returns (WithdrawResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Bridge control
+// ---------------------------------------------------------------------------
+
+message AnnounceRequest {
+  // Stable name of the bridge, unique among the bridges on one host.
+  string bridge_id = 1;
+  // Where its BridgeService listens, e.g. `http://127.0.0.1:50123`.
+  string endpoint = 2;
+  // Its process id. A bridge restarted under the same name has a new one.
+  uint32 pid = 3;
+  // How long the announcement holds without a renewal, in milliseconds.
+  uint32 lease_ms = 4;
+}
+
+message AnnounceResponse {}
+
+message WithdrawRequest {
+  string bridge_id = 1;
+  // Withdraws only the announcement made by this process, so a stopping
+  // bridge cannot withdraw a newer one that took its name.
+  uint32 pid = 2;
+}
+
+message WithdrawResponse {}
+
+message GetBridgeInfoRequest {}
+
+message BridgeInfo {
+  // Stable name of this bridge, unique among the bridges on one host. The
+  // same id the bridge heartbeats a relay with.
+  string bridge_id = 1;
+  // Bridge crate version.
+  string version = 2;
+  // Host the bridge runs on.
+  string hostname = 3;
+  uint32 pid = 4;
+  // RFC 3339 timestamp of when the bridge started.
+  string started_at = 5;
+}
+
+enum Transport {
+  TRANSPORT_UNSPECIFIED = 0;
+  // Both DDS and Zenoh.
+  TRANSPORT_ALL = 1;
+  TRANSPORT_DDS = 2;
+  TRANSPORT_ZENOH = 3;
+}
+
+// How a bridge reaches the ROS 2 graph, and what it converts with.
+message JoinSpec {
+  Transport transport = 1;
+  // DDS domain; absent for the default.
+  optional uint32 domain_id = 2;
+  // Custom mappings file on the bridge's machine, or absent for the built-in
+  // converters alone.
+  optional string mappings = 3;
+}
+
+// Where a bridge's output goes, as its command line set it.
+message OutputSpec {
+  // Address streamed to, or absent when the bridge found or spawned a viewer.
+  optional string connect = 1;
+  // Where recordings are saved on the bridge's machine, or absent when they
+  // are not.
+  optional string save = 2;
+  // Saved only: streamed nowhere.
+  bool no_live = 3;
+  optional string app_id = 4;
+}
+
+// A per-topic rate cap.
+message Throttle {
+  string topic = 1;
+  double max_hz = 2;
+}
+
+enum RunState {
+  RUN_STATE_UNSPECIFIED = 0;
+  // Messages go to the output.
+  RUN_STATE_STREAMING = 1;
+  // Subscriptions are up, but messages are dropped before the output.
+  RUN_STATE_PAUSED = 2;
+}
+
+enum Reliability {
+  RELIABILITY_UNSPECIFIED = 0;
+  RELIABILITY_BEST_EFFORT = 1;
+  RELIABILITY_RELIABLE = 2;
+  RELIABILITY_BEST_AVAILABLE = 3;
+}
+
+enum Durability {
+  DURABILITY_UNSPECIFIED = 0;
+  DURABILITY_VOLATILE = 1;
+  DURABILITY_TRANSIENT_LOCAL = 2;
+  DURABILITY_BEST_AVAILABLE = 3;
+}
+
+enum TopicActivity {
+  TOPIC_ACTIVITY_UNSPECIFIED = 0;
+  // Not subscribed.
+  TOPIC_ACTIVITY_IDLE = 1;
+  // Selected, with the subscription still being established or waiting for
+  // a publisher.
+  TOPIC_ACTIVITY_PENDING = 2;
+  // Subscribed, with messages flowing when the publisher sends any.
+  TOPIC_ACTIVITY_ACTIVE = 3;
+  // The bridge refused to subscribe; `TopicStatus.refusal` says why.
+  TOPIC_ACTIVITY_REFUSED = 4;
+}
+
+// One topic on the graph, with what the bridge is doing about it.
+message TopicStatus {
+  string name = 1;
+  string type_name = 2;
+  // Whether a converter is registered for the type.
+  bool supported = 3;
+  uint32 publishers = 4;
+  uint32 subscribers = 5;
+  Reliability reliability = 6;
+  Durability durability = 7;
+  // Streamed whenever it has a publisher: matched by the topic filter and
+  // not deselected, or selected by a client.
+  bool selected = 8;
+  TopicActivity activity = 9;
+  optional string refusal = 10;
+  // Wire rate and throughput over the last interval, absent until measured.
+  optional double hz = 11;
+  optional double bytes_per_sec = 12;
+  // Messages shed by the subscription queue since it was established.
+  uint64 dropped = 13;
+  optional double latency_ms = 14;
+  // Rate cap in force on the topic.
+  optional double max_hz = 15;
+}
+
+message BridgeSnapshot {
+  RunState state = 1;
+  // What the graph is joined with.
+  JoinSpec joined = 2;
+  // Where the output goes.
+  OutputSpec output = 3;
+  // Rate caps from the command line and config.
+  repeated Throttle throttles = 4;
+  // Every topic on the graph, sorted by name.
+  repeated TopicStatus topics = 5;
+  // Recording the output writes to.
+  optional string recording_id = 6;
+}
+
+message WatchBridgeRequest {}
+
+enum LogLevel {
+  LOG_LEVEL_UNSPECIFIED = 0;
+  LOG_LEVEL_TRACE = 1;
+  LOG_LEVEL_DEBUG = 2;
+  LOG_LEVEL_INFO = 3;
+  LOG_LEVEL_WARN = 4;
+  LOG_LEVEL_ERROR = 5;
+}
+
+message LogRecord {
+  // Unix time, milliseconds.
+  int64 timestamp_ms = 1;
+  LogLevel level = 2;
+  string target = 3;
+  string message = 4;
+}
+
+message WatchLogsRequest {
+  // How many recent records to send before following.
+  uint32 backlog = 1;
+}
+
+message TopicRef {
+  string name = 1;
+  string type_name = 2;
+}
+
+message SetSelectionRequest {
+  repeated TopicRef select = 1;
+  repeated string deselect = 2;
+}
+
+// How one selected topic turned out.
+message SubscribeOutcome {
+  string topic = 1;
+  // Why the bridge refused it, or absent when it is streaming or waiting for
+  // a publisher.
+  optional string error = 2;
+}
+
+message SetSelectionResponse {
+  // One per selected topic.
+  repeated SubscribeOutcome outcomes = 1;
+}
+
+message PauseOutputRequest {}
+
+message PauseOutputResponse {}
+
+message ResumeOutputRequest {}
+
+message ResumeOutputResponse {}
