@@ -147,6 +147,181 @@ pub struct GraphService {
     #[prost(string, tag = "2")]
     pub type_name: ::prost::alloc::string::String,
 }
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBridgeInfoRequest {}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BridgeInfo {
+    /// Stable name of this bridge, unique among the bridges on one host. The
+    /// same id the bridge heartbeats a relay with.
+    #[prost(string, tag = "1")]
+    pub bridge_id: ::prost::alloc::string::String,
+    /// Bridge crate version.
+    #[prost(string, tag = "2")]
+    pub version: ::prost::alloc::string::String,
+    /// Host the bridge runs on.
+    #[prost(string, tag = "3")]
+    pub hostname: ::prost::alloc::string::String,
+    #[prost(uint32, tag = "4")]
+    pub pid: u32,
+    /// RFC 3339 timestamp of when the bridge started.
+    #[prost(string, tag = "5")]
+    pub started_at: ::prost::alloc::string::String,
+}
+/// How a bridge reaches the ROS 2 graph, and what it converts with.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct JoinSpec {
+    #[prost(enumeration = "Transport", tag = "1")]
+    pub transport: i32,
+    /// DDS domain; absent for the default.
+    #[prost(uint32, optional, tag = "2")]
+    pub domain_id: ::core::option::Option<u32>,
+    /// Custom mappings file on the bridge's machine, or absent for the built-in
+    /// converters alone.
+    #[prost(string, optional, tag = "3")]
+    pub mappings: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// Where a bridge's output goes, as its command line set it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OutputSpec {
+    /// Address streamed to, or absent when the bridge found or spawned a viewer.
+    #[prost(string, optional, tag = "1")]
+    pub connect: ::core::option::Option<::prost::alloc::string::String>,
+    /// Where recordings are saved on the bridge's machine, or absent when they
+    /// are not.
+    #[prost(string, optional, tag = "2")]
+    pub save: ::core::option::Option<::prost::alloc::string::String>,
+    /// Saved only: streamed nowhere.
+    #[prost(bool, tag = "3")]
+    pub no_live: bool,
+    #[prost(string, optional, tag = "4")]
+    pub app_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// A per-topic rate cap.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct Throttle {
+    #[prost(string, tag = "1")]
+    pub topic: ::prost::alloc::string::String,
+    #[prost(double, tag = "2")]
+    pub max_hz: f64,
+}
+/// One topic on the graph, with what the bridge is doing about it.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct TopicStatus {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub type_name: ::prost::alloc::string::String,
+    /// Whether a converter is registered for the type.
+    #[prost(bool, tag = "3")]
+    pub supported: bool,
+    #[prost(uint32, tag = "4")]
+    pub publishers: u32,
+    #[prost(uint32, tag = "5")]
+    pub subscribers: u32,
+    #[prost(enumeration = "Reliability", tag = "6")]
+    pub reliability: i32,
+    #[prost(enumeration = "Durability", tag = "7")]
+    pub durability: i32,
+    /// Streamed whenever it has a publisher: matched by the topic filter and
+    /// not deselected, or selected by a client.
+    #[prost(bool, tag = "8")]
+    pub selected: bool,
+    #[prost(enumeration = "TopicActivity", tag = "9")]
+    pub activity: i32,
+    #[prost(string, optional, tag = "10")]
+    pub refusal: ::core::option::Option<::prost::alloc::string::String>,
+    /// Wire rate and throughput over the last interval, absent until measured.
+    #[prost(double, optional, tag = "11")]
+    pub hz: ::core::option::Option<f64>,
+    #[prost(double, optional, tag = "12")]
+    pub bytes_per_sec: ::core::option::Option<f64>,
+    /// Messages shed by the subscription queue since it was established.
+    #[prost(uint64, tag = "13")]
+    pub dropped: u64,
+    #[prost(double, optional, tag = "14")]
+    pub latency_ms: ::core::option::Option<f64>,
+    /// Rate cap in force on the topic.
+    #[prost(double, optional, tag = "15")]
+    pub max_hz: ::core::option::Option<f64>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BridgeSnapshot {
+    #[prost(enumeration = "RunState", tag = "1")]
+    pub state: i32,
+    /// What the graph is joined with.
+    #[prost(message, optional, tag = "2")]
+    pub joined: ::core::option::Option<JoinSpec>,
+    /// Where the output goes.
+    #[prost(message, optional, tag = "3")]
+    pub output: ::core::option::Option<OutputSpec>,
+    /// Rate caps from the command line and config.
+    #[prost(message, repeated, tag = "4")]
+    pub throttles: ::prost::alloc::vec::Vec<Throttle>,
+    /// Every topic on the graph, sorted by name.
+    #[prost(message, repeated, tag = "5")]
+    pub topics: ::prost::alloc::vec::Vec<TopicStatus>,
+    /// Recording the output writes to.
+    #[prost(string, optional, tag = "6")]
+    pub recording_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WatchBridgeRequest {}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LogRecord {
+    /// Unix time, milliseconds.
+    #[prost(int64, tag = "1")]
+    pub timestamp_ms: i64,
+    #[prost(enumeration = "LogLevel", tag = "2")]
+    pub level: i32,
+    #[prost(string, tag = "3")]
+    pub target: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub message: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WatchLogsRequest {
+    /// How many recent records to send before following.
+    #[prost(uint32, tag = "1")]
+    pub backlog: u32,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct TopicRef {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub type_name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetSelectionRequest {
+    #[prost(message, repeated, tag = "1")]
+    pub select: ::prost::alloc::vec::Vec<TopicRef>,
+    #[prost(string, repeated, tag = "2")]
+    pub deselect: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// How one selected topic turned out.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SubscribeOutcome {
+    #[prost(string, tag = "1")]
+    pub topic: ::prost::alloc::string::String,
+    /// Why the bridge refused it, or absent when it is streaming or waiting for
+    /// a publisher.
+    #[prost(string, optional, tag = "2")]
+    pub error: ::core::option::Option<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SetSelectionResponse {
+    /// One per selected topic.
+    #[prost(message, repeated, tag = "1")]
+    pub outcomes: ::prost::alloc::vec::Vec<SubscribeOutcome>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PauseOutputRequest {}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PauseOutputResponse {}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResumeOutputRequest {}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResumeOutputResponse {}
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum BridgeState {
@@ -172,6 +347,212 @@ impl BridgeState {
             "BRIDGE_STATE_UNSPECIFIED" => Some(Self::Unspecified),
             "BRIDGE_STATE_IDLE" => Some(Self::Idle),
             "BRIDGE_STATE_ACTIVE" => Some(Self::Active),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Transport {
+    Unspecified = 0,
+    /// Both DDS and Zenoh.
+    All = 1,
+    Dds = 2,
+    Zenoh = 3,
+}
+impl Transport {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "TRANSPORT_UNSPECIFIED",
+            Self::All => "TRANSPORT_ALL",
+            Self::Dds => "TRANSPORT_DDS",
+            Self::Zenoh => "TRANSPORT_ZENOH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "TRANSPORT_UNSPECIFIED" => Some(Self::Unspecified),
+            "TRANSPORT_ALL" => Some(Self::All),
+            "TRANSPORT_DDS" => Some(Self::Dds),
+            "TRANSPORT_ZENOH" => Some(Self::Zenoh),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum RunState {
+    Unspecified = 0,
+    /// Messages go to the output.
+    Streaming = 1,
+    /// Subscriptions are up, but messages are dropped before the output.
+    Paused = 2,
+}
+impl RunState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RUN_STATE_UNSPECIFIED",
+            Self::Streaming => "RUN_STATE_STREAMING",
+            Self::Paused => "RUN_STATE_PAUSED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RUN_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "RUN_STATE_STREAMING" => Some(Self::Streaming),
+            "RUN_STATE_PAUSED" => Some(Self::Paused),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Reliability {
+    Unspecified = 0,
+    BestEffort = 1,
+    Reliable = 2,
+    BestAvailable = 3,
+}
+impl Reliability {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "RELIABILITY_UNSPECIFIED",
+            Self::BestEffort => "RELIABILITY_BEST_EFFORT",
+            Self::Reliable => "RELIABILITY_RELIABLE",
+            Self::BestAvailable => "RELIABILITY_BEST_AVAILABLE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "RELIABILITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "RELIABILITY_BEST_EFFORT" => Some(Self::BestEffort),
+            "RELIABILITY_RELIABLE" => Some(Self::Reliable),
+            "RELIABILITY_BEST_AVAILABLE" => Some(Self::BestAvailable),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum Durability {
+    Unspecified = 0,
+    Volatile = 1,
+    TransientLocal = 2,
+    BestAvailable = 3,
+}
+impl Durability {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DURABILITY_UNSPECIFIED",
+            Self::Volatile => "DURABILITY_VOLATILE",
+            Self::TransientLocal => "DURABILITY_TRANSIENT_LOCAL",
+            Self::BestAvailable => "DURABILITY_BEST_AVAILABLE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DURABILITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "DURABILITY_VOLATILE" => Some(Self::Volatile),
+            "DURABILITY_TRANSIENT_LOCAL" => Some(Self::TransientLocal),
+            "DURABILITY_BEST_AVAILABLE" => Some(Self::BestAvailable),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum TopicActivity {
+    Unspecified = 0,
+    /// Not subscribed.
+    Idle = 1,
+    /// Selected, with the subscription still being established or waiting for
+    /// a publisher.
+    Pending = 2,
+    /// Subscribed, with messages flowing when the publisher sends any.
+    Active = 3,
+    /// The bridge refused to subscribe; `TopicStatus.refusal` says why.
+    Refused = 4,
+}
+impl TopicActivity {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "TOPIC_ACTIVITY_UNSPECIFIED",
+            Self::Idle => "TOPIC_ACTIVITY_IDLE",
+            Self::Pending => "TOPIC_ACTIVITY_PENDING",
+            Self::Active => "TOPIC_ACTIVITY_ACTIVE",
+            Self::Refused => "TOPIC_ACTIVITY_REFUSED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "TOPIC_ACTIVITY_UNSPECIFIED" => Some(Self::Unspecified),
+            "TOPIC_ACTIVITY_IDLE" => Some(Self::Idle),
+            "TOPIC_ACTIVITY_PENDING" => Some(Self::Pending),
+            "TOPIC_ACTIVITY_ACTIVE" => Some(Self::Active),
+            "TOPIC_ACTIVITY_REFUSED" => Some(Self::Refused),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum LogLevel {
+    Unspecified = 0,
+    Trace = 1,
+    Debug = 2,
+    Info = 3,
+    Warn = 4,
+    Error = 5,
+}
+impl LogLevel {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "LOG_LEVEL_UNSPECIFIED",
+            Self::Trace => "LOG_LEVEL_TRACE",
+            Self::Debug => "LOG_LEVEL_DEBUG",
+            Self::Info => "LOG_LEVEL_INFO",
+            Self::Warn => "LOG_LEVEL_WARN",
+            Self::Error => "LOG_LEVEL_ERROR",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "LOG_LEVEL_UNSPECIFIED" => Some(Self::Unspecified),
+            "LOG_LEVEL_TRACE" => Some(Self::Trace),
+            "LOG_LEVEL_DEBUG" => Some(Self::Debug),
+            "LOG_LEVEL_INFO" => Some(Self::Info),
+            "LOG_LEVEL_WARN" => Some(Self::Warn),
+            "LOG_LEVEL_ERROR" => Some(Self::Error),
             _ => None,
         }
     }
@@ -727,8 +1108,15 @@ pub mod bridge_service_client {
     )]
     use tonic::codegen::http::Uri;
     use tonic::codegen::*;
-    /// Hosted by `rewire record` (the bridge process) on a loopback gRPC
-    /// endpoint. Clients: `rewire log`, `rewire doctor`, `rewire types`.
+    /// Hosted by every bridge process on a loopback gRPC endpoint, announced in
+    /// `<runtime_dir>/rewire-<pid>.json`. Clients: `rewire log`, `rewire doctor`,
+    /// `rewire types`, and rewire-viewer, which attaches to bridges and controls
+    /// them.
+    ///
+    /// A bridge is always started from the command line, which decides how it
+    /// joins the graph, where its output goes and the topics it starts with. A
+    /// client can change which topics stream, pause and resume the output, and
+    /// rotate the recording. It cannot start or stop a bridge.
     #[derive(Debug, Clone)]
     pub struct BridgeServiceClient<T> {
         inner: tonic::client::Grpc<T>,
@@ -853,6 +1241,113 @@ pub mod bridge_service_client {
                 .insert(GrpcMethod::new("rewire.v3.BridgeService", "GetGraph"));
             self.inner.unary(req, path, codec).await
         }
+        /// Who this bridge is.
+        pub async fn get_bridge_info(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetBridgeInfoRequest>,
+        ) -> std::result::Result<tonic::Response<super::BridgeInfo>, tonic::Status> {
+            self.inner.ready().await.map_err(|e| {
+                tonic::Status::unknown(format!("Service was not ready: {}", e.into()))
+            })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path =
+                http::uri::PathAndQuery::from_static("/rewire.v3.BridgeService/GetBridgeInfo");
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("rewire.v3.BridgeService", "GetBridgeInfo"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// The bridge as it stands: one snapshot on open, then one whenever it
+        /// changes, and at least every 500 ms while topics are measured.
+        pub async fn watch_bridge(
+            &mut self,
+            request: impl tonic::IntoRequest<super::WatchBridgeRequest>,
+        ) -> std::result::Result<
+            tonic::Response<tonic::codec::Streaming<super::BridgeSnapshot>>,
+            tonic::Status,
+        > {
+            self.inner.ready().await.map_err(|e| {
+                tonic::Status::unknown(format!("Service was not ready: {}", e.into()))
+            })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static("/rewire.v3.BridgeService/WatchBridge");
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("rewire.v3.BridgeService", "WatchBridge"));
+            self.inner.server_streaming(req, path, codec).await
+        }
+        /// The bridge's log: up to `backlog` recent records, then every new one.
+        pub async fn watch_logs(
+            &mut self,
+            request: impl tonic::IntoRequest<super::WatchLogsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<tonic::codec::Streaming<super::LogRecord>>,
+            tonic::Status,
+        > {
+            self.inner.ready().await.map_err(|e| {
+                tonic::Status::unknown(format!("Service was not ready: {}", e.into()))
+            })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static("/rewire.v3.BridgeService/WatchLogs");
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("rewire.v3.BridgeService", "WatchLogs"));
+            self.inner.server_streaming(req, path, codec).await
+        }
+        /// Change which topics stream, subscribing and unsubscribing at once. A
+        /// topic deselected here stays deselected even when the bridge's topic
+        /// filter matches it; a topic selected here streams even when the filter
+        /// does not.
+        pub async fn set_selection(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SetSelectionRequest>,
+        ) -> std::result::Result<tonic::Response<super::SetSelectionResponse>, tonic::Status>
+        {
+            self.inner.ready().await.map_err(|e| {
+                tonic::Status::unknown(format!("Service was not ready: {}", e.into()))
+            })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path =
+                http::uri::PathAndQuery::from_static("/rewire.v3.BridgeService/SetSelection");
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("rewire.v3.BridgeService", "SetSelection"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// Stop sending messages to the output. Subscriptions stay up and are still
+        /// measured, so rates keep showing.
+        pub async fn pause_output(
+            &mut self,
+            request: impl tonic::IntoRequest<super::PauseOutputRequest>,
+        ) -> std::result::Result<tonic::Response<super::PauseOutputResponse>, tonic::Status>
+        {
+            self.inner.ready().await.map_err(|e| {
+                tonic::Status::unknown(format!("Service was not ready: {}", e.into()))
+            })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static("/rewire.v3.BridgeService/PauseOutput");
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("rewire.v3.BridgeService", "PauseOutput"));
+            self.inner.unary(req, path, codec).await
+        }
+        /// Send messages to the output again.
+        pub async fn resume_output(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ResumeOutputRequest>,
+        ) -> std::result::Result<tonic::Response<super::ResumeOutputResponse>, tonic::Status>
+        {
+            self.inner.ready().await.map_err(|e| {
+                tonic::Status::unknown(format!("Service was not ready: {}", e.into()))
+            })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path =
+                http::uri::PathAndQuery::from_static("/rewire.v3.BridgeService/ResumeOutput");
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(GrpcMethod::new("rewire.v3.BridgeService", "ResumeOutput"));
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -880,9 +1375,61 @@ pub mod bridge_service_server {
             &self,
             request: tonic::Request<super::GetGraphRequest>,
         ) -> std::result::Result<tonic::Response<super::GetGraphResponse>, tonic::Status>;
+        /// Who this bridge is.
+        async fn get_bridge_info(
+            &self,
+            request: tonic::Request<super::GetBridgeInfoRequest>,
+        ) -> std::result::Result<tonic::Response<super::BridgeInfo>, tonic::Status>;
+        /// Server streaming response type for the WatchBridge method.
+        type WatchBridgeStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<super::BridgeSnapshot, tonic::Status>,
+            > + std::marker::Send
+            + 'static;
+        /// The bridge as it stands: one snapshot on open, then one whenever it
+        /// changes, and at least every 500 ms while topics are measured.
+        async fn watch_bridge(
+            &self,
+            request: tonic::Request<super::WatchBridgeRequest>,
+        ) -> std::result::Result<tonic::Response<Self::WatchBridgeStream>, tonic::Status>;
+        /// Server streaming response type for the WatchLogs method.
+        type WatchLogsStream: tonic::codegen::tokio_stream::Stream<
+                Item = std::result::Result<super::LogRecord, tonic::Status>,
+            > + std::marker::Send
+            + 'static;
+        /// The bridge's log: up to `backlog` recent records, then every new one.
+        async fn watch_logs(
+            &self,
+            request: tonic::Request<super::WatchLogsRequest>,
+        ) -> std::result::Result<tonic::Response<Self::WatchLogsStream>, tonic::Status>;
+        /// Change which topics stream, subscribing and unsubscribing at once. A
+        /// topic deselected here stays deselected even when the bridge's topic
+        /// filter matches it; a topic selected here streams even when the filter
+        /// does not.
+        async fn set_selection(
+            &self,
+            request: tonic::Request<super::SetSelectionRequest>,
+        ) -> std::result::Result<tonic::Response<super::SetSelectionResponse>, tonic::Status>;
+        /// Stop sending messages to the output. Subscriptions stay up and are still
+        /// measured, so rates keep showing.
+        async fn pause_output(
+            &self,
+            request: tonic::Request<super::PauseOutputRequest>,
+        ) -> std::result::Result<tonic::Response<super::PauseOutputResponse>, tonic::Status>;
+        /// Send messages to the output again.
+        async fn resume_output(
+            &self,
+            request: tonic::Request<super::ResumeOutputRequest>,
+        ) -> std::result::Result<tonic::Response<super::ResumeOutputResponse>, tonic::Status>;
     }
-    /// Hosted by `rewire record` (the bridge process) on a loopback gRPC
-    /// endpoint. Clients: `rewire log`, `rewire doctor`, `rewire types`.
+    /// Hosted by every bridge process on a loopback gRPC endpoint, announced in
+    /// `<runtime_dir>/rewire-<pid>.json`. Clients: `rewire log`, `rewire doctor`,
+    /// `rewire types`, and rewire-viewer, which attaches to bridges and controls
+    /// them.
+    ///
+    /// A bridge is always started from the command line, which decides how it
+    /// joins the graph, where its output goes and the topics it starts with. A
+    /// client can change which topics stream, pause and resume the output, and
+    /// rotate the recording. It cannot start or stop a bridge.
     #[derive(Debug)]
     pub struct BridgeServiceServer<T> {
         inner: Arc<T>,
@@ -1060,6 +1607,258 @@ pub mod bridge_service_server {
                     let inner = self.inner.clone();
                     let fut = async move {
                         let method = GetGraphSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/rewire.v3.BridgeService/GetBridgeInfo" => {
+                    #[allow(non_camel_case_types)]
+                    struct GetBridgeInfoSvc<T: BridgeService>(pub Arc<T>);
+                    impl<T: BridgeService> tonic::server::UnaryService<super::GetBridgeInfoRequest>
+                        for GetBridgeInfoSvc<T>
+                    {
+                        type Response = super::BridgeInfo;
+                        type Future = BoxFuture<tonic::Response<Self::Response>, tonic::Status>;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::GetBridgeInfoRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as BridgeService>::get_bridge_info(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = GetBridgeInfoSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/rewire.v3.BridgeService/WatchBridge" => {
+                    #[allow(non_camel_case_types)]
+                    struct WatchBridgeSvc<T: BridgeService>(pub Arc<T>);
+                    impl<T: BridgeService>
+                        tonic::server::ServerStreamingService<super::WatchBridgeRequest>
+                        for WatchBridgeSvc<T>
+                    {
+                        type Response = super::BridgeSnapshot;
+                        type ResponseStream = T::WatchBridgeStream;
+                        type Future =
+                            BoxFuture<tonic::Response<Self::ResponseStream>, tonic::Status>;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::WatchBridgeRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as BridgeService>::watch_bridge(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = WatchBridgeSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/rewire.v3.BridgeService/WatchLogs" => {
+                    #[allow(non_camel_case_types)]
+                    struct WatchLogsSvc<T: BridgeService>(pub Arc<T>);
+                    impl<T: BridgeService>
+                        tonic::server::ServerStreamingService<super::WatchLogsRequest>
+                        for WatchLogsSvc<T>
+                    {
+                        type Response = super::LogRecord;
+                        type ResponseStream = T::WatchLogsStream;
+                        type Future =
+                            BoxFuture<tonic::Response<Self::ResponseStream>, tonic::Status>;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::WatchLogsRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as BridgeService>::watch_logs(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = WatchLogsSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.server_streaming(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/rewire.v3.BridgeService/SetSelection" => {
+                    #[allow(non_camel_case_types)]
+                    struct SetSelectionSvc<T: BridgeService>(pub Arc<T>);
+                    impl<T: BridgeService> tonic::server::UnaryService<super::SetSelectionRequest>
+                        for SetSelectionSvc<T>
+                    {
+                        type Response = super::SetSelectionResponse;
+                        type Future = BoxFuture<tonic::Response<Self::Response>, tonic::Status>;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::SetSelectionRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as BridgeService>::set_selection(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = SetSelectionSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/rewire.v3.BridgeService/PauseOutput" => {
+                    #[allow(non_camel_case_types)]
+                    struct PauseOutputSvc<T: BridgeService>(pub Arc<T>);
+                    impl<T: BridgeService> tonic::server::UnaryService<super::PauseOutputRequest>
+                        for PauseOutputSvc<T>
+                    {
+                        type Response = super::PauseOutputResponse;
+                        type Future = BoxFuture<tonic::Response<Self::Response>, tonic::Status>;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::PauseOutputRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as BridgeService>::pause_output(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = PauseOutputSvc(inner);
+                        let codec = tonic_prost::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/rewire.v3.BridgeService/ResumeOutput" => {
+                    #[allow(non_camel_case_types)]
+                    struct ResumeOutputSvc<T: BridgeService>(pub Arc<T>);
+                    impl<T: BridgeService> tonic::server::UnaryService<super::ResumeOutputRequest>
+                        for ResumeOutputSvc<T>
+                    {
+                        type Response = super::ResumeOutputResponse;
+                        type Future = BoxFuture<tonic::Response<Self::Response>, tonic::Status>;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::ResumeOutputRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as BridgeService>::resume_output(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let method = ResumeOutputSvc(inner);
                         let codec = tonic_prost::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
