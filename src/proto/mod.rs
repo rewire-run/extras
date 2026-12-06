@@ -6,7 +6,8 @@ pub mod v1;
 /// for older binaries, no current rewire binary speaks it.
 pub mod v2;
 
-/// Rewire gRPC service definitions (v3): `RelayService` and `BridgeService`.
+/// Rewire gRPC service definitions (v3): `RelayService`, `BridgeService` and
+/// `BridgeRegistryService`.
 /// The current protocol line — `ViewerService` is gone (viewers are pure relay
 /// clients since rewire-viewer 0.6.0).
 pub mod v3;

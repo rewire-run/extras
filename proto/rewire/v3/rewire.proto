@@ -25,8 +25,9 @@ service RelayService {
   rpc WatchReaders(WatchReadersRequest) returns (stream ReaderEvent);
 }
 
-// Hosted by every bridge process on a loopback gRPC endpoint, announced in
-// `<runtime_dir>/rewire-<pid>.json`. Clients: `rewire log`, `rewire doctor`,
+// Hosted by every bridge process on a loopback gRPC endpoint. The CLI finds
+// it in `<runtime_dir>/rewire-<pid>.json`; rewire-viewer is handed it through
+// BridgeRegistryService. Clients: `rewire log`, `rewire doctor`,
 // `rewire types`, and rewire-viewer, which attaches to bridges and controls
 // them.
 //
@@ -173,9 +174,46 @@ message GraphService {
   string type_name = 2;
 }
 
+// Hosted by rewire-viewer on loopback port 9879, so the bridges on the same
+// machine can find it and hand it their control endpoint. One viewer per
+// machine hosts it: a second one cannot bind the port.
+//
+// An announcement is a lease. A bridge announces itself again before its
+// lease runs out, so a viewer started after a bridge learns of it within one
+// lease, and a bridge that dies without withdrawing drops out once its lease
+// expires.
+service BridgeRegistryService {
+  // Announce a bridge, or renew its lease.
+  rpc Announce(AnnounceRequest) returns (AnnounceResponse);
+  // Withdraw a bridge that is stopping, before its lease runs out.
+  rpc Withdraw(WithdrawRequest) returns (WithdrawResponse);
+}
+
 // ---------------------------------------------------------------------------
 // Bridge control
 // ---------------------------------------------------------------------------
+
+message AnnounceRequest {
+  // Stable name of the bridge, unique among the bridges on one host.
+  string bridge_id = 1;
+  // Where its BridgeService listens, e.g. `http://127.0.0.1:50123`.
+  string endpoint = 2;
+  // Its process id. A bridge restarted under the same name has a new one.
+  uint32 pid = 3;
+  // How long the announcement holds without a renewal, in milliseconds.
+  uint32 lease_ms = 4;
+}
+
+message AnnounceResponse {}
+
+message WithdrawRequest {
+  string bridge_id = 1;
+  // Withdraws only the announcement made by this process, so a stopping
+  // bridge cannot withdraw a newer one that took its name.
+  uint32 pid = 2;
+}
+
+message WithdrawResponse {}
 
 message GetBridgeInfoRequest {}
 
