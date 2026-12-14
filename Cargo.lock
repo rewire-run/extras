@@ -1670,9 +1670,9 @@ checksum = "60a357793950651c4ed0f3f52338f53b2f809f32d83a07f72909fa13e4c6c1e3"
 
 [[package]]
 name = "re_arrow_util"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05b94f0d5e21f96e0383ffc6699f4f7dd052baef248b7c0fb44ee53c396d507f"
+checksum = "debf889133255cdb07825e2e2b14d80324190052ccf91200cd9da11e8e0aa83a"
 dependencies = [
  "anyhow",
  "arrow",
@@ -1690,9 +1690,9 @@ dependencies = [
 
 [[package]]
 name = "re_byte_size"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1972c16e3818edf76a1d67a0a19ddcfdc57610623e523f20eae582ed0f98796c"
+checksum = "a43d535381711bcade7af22ffb7f54f6a12b2d55d616500b9c3efb149c025224"
 dependencies = [
  "arrow",
  "half",
@@ -1705,9 +1705,9 @@ dependencies = [
 
 [[package]]
 name = "re_byte_size_derive"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4393656c0575da6c47c926170518ce2810e690efd3f50fc2a5a5c822edfcfea8"
+checksum = "b18dd257dcde45e43d16f331924f55aec59674304e1d469e1f105df5db09a3b0"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -1718,9 +1718,9 @@ dependencies = [
 
 [[package]]
 name = "re_case"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f964f2cbee5bcfd030934f8ac08eb96516451ebf8755e0b0ddef15ec0e29f47f"
+checksum = "f814aaa86dd3e870973668d6e7e60eb9cca5cf55297309d93698cadfbbfc2a7a"
 dependencies = [
  "convert_case",
  "re_workspace_hack",
@@ -1728,18 +1728,18 @@ dependencies = [
 
 [[package]]
 name = "re_error"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e90df8ea7abc6c2b20bfe9f0584341f338e3555938d229352139e1b0e59ac37"
+checksum = "524e20d7e2d4099917f2147536fc87f5242c4f95815d4a80810faf6683b0adff"
 dependencies = [
  "re_workspace_hack",
 ]
 
 [[package]]
 name = "re_format"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9679f46e4a3cbc84be71abc8916667e040e480e6ab6ef2e76039630dedb5d324"
+checksum = "81c05932e3b36ee3c734cb885f32c173de280d5deac3e73ea21e797686b1f60c"
 dependencies = [
  "half",
  "itertools 0.15.0",
@@ -1754,18 +1754,18 @@ dependencies = [
 
 [[package]]
 name = "re_int"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb6bc66d368a815d9abc4c95b4f8648ab3575498d3b35bd8bc61bc8c35265590"
+checksum = "4505e93025f9fa41e390484882f3e13db62bd62d8ba4421985d1b29faef7c6b3"
 dependencies = [
  "re_workspace_hack",
 ]
 
 [[package]]
 name = "re_log"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb446d2b90126a0a2833a7acf1acc6a38747a9ff88fb59556636b36b84399f82"
+checksum = "7c76c4f851f1338e4372abac1dce4e0592557b4c14eb41e44ff0ca62a6e98573"
 dependencies = [
  "crossbeam",
  "log",
@@ -1777,9 +1777,9 @@ dependencies = [
 
 [[package]]
 name = "re_log_types"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b6bcb1b23c3ec5dc95b6399a3f796595a3374bc7acd3b3c0c9b5eb0b4ce759a"
+checksum = "2167478868a247235c38e209a5994ed822a48d7a5df708fafccbd51f4d918e57"
 dependencies = [
  "ahash",
  "arrow",
@@ -1816,9 +1816,9 @@ dependencies = [
 
 [[package]]
 name = "re_rvl"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "61c905a9110828b2197978baaa89f9a060308d4df6ddd6758cf9610e6c1be064"
+checksum = "40c11977424bfbac03b3df81fe8427a8cfea618f8480b0de993b092984416e2e"
 dependencies = [
  "byteorder",
  "re_workspace_hack",
@@ -1827,9 +1827,9 @@ dependencies = [
 
 [[package]]
 name = "re_sdk_types"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69e33079608038e5ee0a3a01188726ea340f949dd66b31ad065d860887d32a0f"
+checksum = "491b7cc0c32ef39918cbdcf10ca2fc4414e793bc14529f4fde856837592b9e82"
 dependencies = [
  "array-init",
  "arrow",
@@ -1862,9 +1862,9 @@ dependencies = [
 
 [[package]]
 name = "re_span"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c81c77f5c99fb49f8c91d121061ff717ba64311739947faeada1c3d996464150"
+checksum = "328b48c0f68fb17cd6f904425b3dab59177757208e7753b6693749788c4a0682"
 dependencies = [
  "num-traits",
  "re_workspace_hack",
@@ -1872,9 +1872,9 @@ dependencies = [
 
 [[package]]
 name = "re_string_interner"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0439f127f1918908e5eb02deefcb3c732a8fd2a79ff60a6b645fbd123edcba0e"
+checksum = "6fb1f8e743c103da8cae9e4a8971d7c4f9219119df7a3dde9002e212f355ae84"
 dependencies = [
  "ahash",
  "nohash-hasher",
@@ -1888,9 +1888,9 @@ dependencies = [
 
 [[package]]
 name = "re_tracing"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "04702f8b58f29d10a40e4831519f9f4a49ecbe69860954c96180341327c3b1f8"
+checksum = "d8e0ed67a76f42f2b61abfa35e833530926cff16310093e6be3315468e43cf8f"
 dependencies = [
  "parking_lot",
  "puffin",
@@ -1899,9 +1899,9 @@ dependencies = [
 
 [[package]]
 name = "re_tuid"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ed0a18d8130ca0e0523ae8370230edcdef3c1c574254cc192fcab59a19f50e7"
+checksum = "f9225404a2dbd51ea6ece18bd29192820ff6e6b752cf08c3223d604c55e5461e"
 dependencies = [
  "bytemuck",
  "getrandom 0.3.4",
@@ -1916,9 +1916,9 @@ dependencies = [
 
 [[package]]
 name = "re_types_core"
-version = "0.45.0"
+version = "0.46.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9fe445a6901192be0b49c27c1c6a5442b0bf7b73a2be2751aaef7075951ce4f"
+checksum = "6da4b63dae93374d8825f2bb662c8c2e1fe409c5490f30638bf0db34bc7d5f36"
 dependencies = [
  "anyhow",
  "arrow",
