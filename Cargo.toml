@@ -10,8 +10,8 @@ repository = "https://github.com/rewire-run/extras"
 
 [dependencies]
 prost = "0.14"
-re_sdk_types = "0.46"
-re_types_core = "0.46"
+re_sdk_types = "0.47"
+re_types_core = "0.47"
 tonic = { version = "0.14", optional = true }
 tonic-prost = { version = "0.14", optional = true }
 
